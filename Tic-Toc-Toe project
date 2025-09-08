@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tic Tac Toe</title>
+  <style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: sans-serif;
+  }
+  
+  body {
+    background-color: #548687;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    text-align: center;
+  }
+  
+  h1 {
+    color: #191936;
+    margin-bottom: 1rem;
+  }
+  
+  .container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .game {
+    width: 60vmin;
+    height: 60vmin;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2vmin;
+    justify-content: center;
+    align-content: center;
+  }
+  
+  .box {
+    width: 18vmin;
+    height: 18vmin;
+    background-color: #fff;
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 0 1rem rgba(0,0,0,0.2);
+    font-size: 8vmin;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: red;
+  }
+  
+  #reset-btn,
+  #new-btn {
+    margin: 1rem;
+    padding: 1rem 2rem;
+    font-size: 1.25rem;
+    background-color: red;
+    color: white;
+    border: none;
+    border-radius: 1rem;
+    cursor: pointer;
+  }
+  
+  #msg {
+    font-size: 2rem;
+    color: #ffffc7;
+    margin: 1rem 0;
+  }
+  
+  .msg-container {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+</style>
+</head>
+<body>
+  <h1>Tic Tac Toe</h1>
+
+  <div class="msg-container" id="msg-container">
+    <p id="msg"></p>
+    <button id="new-btn">New Game</button>
+  </div>
+
+  <div class="container">
+    <div class="game">
+      <button class="box"></button>
+      <button class="box"></button>
+      <button class="box"></button>
+      <button class="box"></button>
+      <button class="box"></button>
+      <button class="box"></button>
+      <button class="box"></button>
+      <button class="box"></button>
+      <button class="box"></button>
+    </div>
+  </div>
+
+  <button id="reset-btn">Reset</button>
+
+  <script>
+const boxes = document.querySelectorAll(".box");
+const msgContainer = document.querySelector("#msg-container");
+const msg = document.querySelector("#msg");
+const resetBtn = document.querySelector("#reset-btn");
+const newBtn = document.querySelector("#new-btn");
+
+let currentPlayer = "X";
+let gameActive = true;
+
+// Winning combinations
+const winPatterns = [
+  [0, 1, 2],
+  [3, 4, 5],
+  [6, 7, 8],
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 8],
+  [0, 4, 8],
+  [2, 4, 6],
+];
+
+const checkWinner = () => {
+  for (let pattern of winPatterns) {
+    const [a, b, c] = pattern;
+    if (
+      boxes[a].innerText !== "" &&
+      boxes[a].innerText === boxes[b].innerText &&
+      boxes[b].innerText === boxes[c].innerText
+    ) {
+      showWinner(boxes[a].innerText);
+      return true;
+    }
+  }
+  return false;
+};
+
+const checkDraw = () => {
+  return [...boxes].every((box) => box.innerText !== "");
+};
+
+const showWinner = (winner) => {
+  msg.innerText = `🎉 Winner: ${winner}`;
+  msgContainer.style.display = "flex";
+  gameActive = false;
+};
+
+const showDraw = () => {
+  msg.innerText = "It's a Draw!";
+  msgContainer.style.display = "flex";
+  gameActive = false;
+};
+
+const handleClick = (box) => {
+  if (box.innerText !== "" || !gameActive) return;
+
+  box.innerText = currentPlayer;
+  const hasWinner = checkWinner();
+
+  if (hasWinner) return;
+
+  if (checkDraw()) {
+    showDraw();
+    return;
+  }
+
+  currentPlayer = currentPlayer === "X" ? "O" : "X";
+};
+
+boxes.forEach((box) => {
+  box.addEventListener("click", () => handleClick(box));
+});
+
+const resetGame = () => {
+  boxes.forEach((box) => (box.innerText = ""));
+  currentPlayer = "X";
+  gameActive = true;
+  msgContainer.style.display = "none";
+};
+
+// Button handlers
+resetBtn.addEventListener("click", resetGame);
+newBtn.addEventListener("click", resetGame);
+
+</script>
+</body>
+</html>
